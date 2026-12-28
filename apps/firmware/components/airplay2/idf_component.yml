@@ -1,0 +1,5 @@
+version: "0.1.0"
+description: "AirPlay 2 sender library for ESP32 — protocol primitives"
+dependencies:
+  idf:
+    version: ">=5.4"

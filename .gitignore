@@ -1,0 +1,58 @@
+# Build output
+build/
+*.o
+*.elf
+*.bin
+*.map
+*.a
+*.out
+
+# Local dev config (secrets not committed)
+config_local.h
+
+# ESP-IDF managed components (re-fetch with idf.py reconfigure)
+managed_components/
+
+# Android
+apps/android/app/build/
+apps/android/.gradle/
+apps/android/local.properties
+
+# iOS
+apps/ios/build/
+apps/ios/DerivedData/
+apps/ios/*.xcuserstate
+
+# Web
+apps/web/node_modules/
+apps/web/dist/
+apps/web/.next/
+
+# IDE / OS
+.cache/
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Test / dev data
+*.aac
+*.wav
+*.pcap
+sdkconfig
+
+# Local deployment and signing material
+.env
+.env.*
+*.p12
+*.jks
+*.keystore
+*.key
+*.pem
+*.pcapng
+*.apk
+*.aab
+sdkconfig.old

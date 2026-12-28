@@ -1,0 +1,88 @@
+# ESP32-C5-DevKitC-1 (single core RISC-V, dual-band 2.4/5 GHz) + WM8782 ADC.
+# Delete sdkconfig and run `idf.py set-target esp32c5` after changing this.
+CONFIG_IDF_TARGET="esp32c5"
+
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_ota.csv"
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+CONFIG_BOOTLOADER_SKIP_VALIDATE_IN_DEEP_SLEEP=n
+
+# 8 MB quad PSRAM on the ESP32-C5-WROOM-1-N8R8. This is the headroom the
+# classic ESP32 never had: the jitter ring moves to PSRAM and grows to seconds
+# (see STREAM_RING_FRAMES), and WiFi/lwIP buffers may spill to PSRAM so they
+# stop starving the ~380 KB internal heap (the old binding constraint). DMA
+# descriptors and the I2S DMA buffers stay in internal RAM automatically.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_QUAD=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_USE_MALLOC=y
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+# Boot even if PSRAM is somehow not detected, so a bad solder joint shows up as
+# a clear runtime log (ring alloc fails) instead of an early boot panic.
+CONFIG_SPIRAM_IGNORE_NOTFOUND=y
+
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+
+# 1ms tick so frame pacing / timeouts are fine grained
+CONFIG_FREERTOS_HZ=1000
+
+# Per-task run-time stats so /api/stats can report CPU load (idle-time based).
+# Counter runs off esp_timer (µs), matching esp_timer_get_time().
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y
+
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# Hardware crypto: SHA and the RSA/MPI accelerator carry SRP pairing, AES is
+# on by default; ChaCha20-Poly1305 has no HW unit (software on the C5 too).
+CONFIG_MBEDTLS_HARDWARE_AES=y
+CONFIG_MBEDTLS_HARDWARE_MPI=y
+CONFIG_MBEDTLS_HARDWARE_SHA=y
+CONFIG_MBEDTLS_CHACHA20_C=y
+CONFIG_MBEDTLS_POLY1305_C=y
+CONFIG_MBEDTLS_CHACHAPOLY_C=y
+CONFIG_MBEDTLS_HKDF_C=y
+
+# WiFi throughput: ~4.7 Mbit/s of audio TCP to two HomePods. The C5 is
+# dual-band — putting the HomePods and this bridge on 5 GHz sidesteps the
+# 2.4 GHz congestion that drove the classic ESP32's residual drops.
+# The C5-N8R8 has 8 MB PSRAM, so the jitter ring lives in external RAM and
+# sender TCP send queues are uncongested. These buffer counts were tuned on the
+# classic ESP32 (no PSRAM) and are a conservative starting point on the C5;
+# re-soak if you tune. Sender role: RX is only ACKs + low-rate control.
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=8
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=16
+CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER_NUM=24
+CONFIG_ESP_WIFI_AMPDU_TX_ENABLED=y
+CONFIG_ESP_WIFI_AMPDU_RX_ENABLED=y
+CONFIG_ESP_WIFI_TX_BA_WIN=12
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=16384
+CONFIG_LWIP_TCP_WND_DEFAULT=16384
+CONFIG_LWIP_IRAM_OPTIMIZATION=y
+CONFIG_LWIP_TCP_RECVMBOX_SIZE=24
+CONFIG_LWIP_UDP_RECVMBOX_SIZE=16
+CONFIG_LWIP_TCPIP_RECVMBOX_SIZE=48
+
+CONFIG_LWIP_SO_REUSE=y
+
+# Two AirPlay sessions (RTSP+event+control+data = 4 sockets each) + shared PTP
+# (2) + mDNS (~2) + HTTP control server now share the BSD socket table. The
+# default of 10 ran out when binding the 2nd speaker's control socket (silent
+# socket() failure). 16 is the lwIP max and covers the steady-state ~14.
+CONFIG_LWIP_MAX_SOCKETS=16
+
+# OTA rollback: task WDT timeout must be long enough for self-test to
+# detect a hung app but short enough to roll back before the user notices.
+# 30 s covers the 15 s self-test phase + Wi-Fi reconnect margin.
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=30
+CONFIG_ESP_INT_WDT=y
+CONFIG_ESP_INT_WDT_TIMEOUT_MS=300
+
+# Pull-mode OTA via HTTP was removed (commit c5f3f07). Only push mode remains.
+
+# Telemetry upload to ClickHouse via HTTPS + basic auth.
+CONFIG_ESP_HTTP_CLIENT_ENABLE_HTTPS=y
+CONFIG_ESP_HTTP_CLIENT_ENABLE_BASIC_AUTH=y

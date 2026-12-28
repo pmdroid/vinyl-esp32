@@ -1,0 +1,38 @@
+#pragma once
+
+/*
+ * Local dev configuration — Wi-Fi credentials, AirPlay target IPs, pairing
+ * keys, and device identity. Copy to config_local.h (gitignored) and fill in
+ * your values. Overrides the defaults in config.h at build time.
+ */
+
+#ifndef WIFI_SSID
+#define WIFI_SSID ""
+#endif
+#ifndef WIFI_PASSWORD
+#define WIFI_PASSWORD ""
+#endif
+
+#ifndef AIRPLAY_TARGET_IP
+#define AIRPLAY_TARGET_IP ""
+#endif
+#ifndef AIRPLAY_TARGET_IP_R
+#define AIRPLAY_TARGET_IP_R ""
+#endif
+#ifndef AIRPLAY_TARGET_ID
+#define AIRPLAY_TARGET_ID "00:00:00:00:00:00"
+#endif
+#ifndef AIRPLAY_TARGET_ID_R
+#define AIRPLAY_TARGET_ID_R "00:00:00:00:00:00"
+#endif
+#ifndef AIRPLAY_DEVICE_ID
+#define AIRPLAY_DEVICE_ID "0000000000000000"
+#endif
+#ifndef AIRPLAY_SETUP_KEYS
+#define AIRPLAY_SETUP_KEYS ""
+#endif
+
+/* Optional ClickHouse HTTPS uploads. Leave blank to disable. */
+#define CH_HOST ""
+#define CH_USER ""
+#define CH_PASS ""

@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- vinyl disc -->
+    <path
+        android:fillColor="#E94560"
+        android:pathData="M54,30a24,24 0 1,0 0.01,0z" />
+    <path
+        android:fillColor="#1A1A2E"
+        android:pathData="M54,40a14,14 0 1,0 0.01,0z" />
+    <path
+        android:fillColor="#E94560"
+        android:pathData="M54,50a4,4 0 1,0 0.01,0z" />
+</vector>
